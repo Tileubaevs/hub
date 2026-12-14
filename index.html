@@ -38,6 +38,7 @@
       --accent-soft: rgba(45, 212, 191, 0.12);
       --accent-border: rgba(45, 212, 191, 0.35);
       --accent-text: #042f2e;
+      --acc-ink: #2dd4bf;
       --danger: #f87171;
       --danger-soft: rgba(248, 113, 113, 0.12);
       --warn: #fbbf24;
@@ -67,6 +68,7 @@
       --accent-soft: rgba(15, 118, 110, 0.10);
       --accent-border: rgba(15, 118, 110, 0.35);
       --accent-text: #ffffff;
+      --acc-ink: #0f5f55;
       --danger: #b91c1c;
       --danger-soft: rgba(185, 28, 28, 0.10);
       --warn: #92400e;
@@ -441,10 +443,6 @@
     html { scrollbar-gutter: stable; }
     html.modal-open, html.modal-open body { overflow: hidden; }
 
-    /* Footer nav: balanced grid on phones */
-    @media (max-width: 639px) {
-      .footer-nav { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; }
-    }
 
     /* Footer links: real tap targets */
     .footer-link {
@@ -498,9 +496,9 @@
       main > section > div.justify-between:first-child > :last-child { align-self: flex-start !important; margin-top: 2px; }
     }
 
-    /* Footer nav: tailwind .flex must not win over the phone grid */
+    /* Footer nav on phones: plain wrapping row, no fixed grid with empty cells */
     @media (max-width: 639px) {
-      nav.footer-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; column-gap: 1rem; row-gap: .75rem; }
+      nav.footer-nav { display: flex; flex-wrap: wrap; column-gap: 1rem; row-gap: .25rem; }
     }
 
     /* Sleep mood chips: real side padding on phones */
@@ -515,9 +513,6 @@
     @media (max-width: 639px) {
       #hero-languages .sep-list { flex-direction: column; margin-left: 0; }
       #hero-languages .sep-list > span::before { display: none; }
-      /* PIN/privacy modal footer: buttons span the body width, flush with its left edge */
-      .modal-actions { display: grid; grid-template-columns: auto 1fr; }
-      .modal-actions > * { justify-content: center; }
     }
 
     /* NLP: both card headers share one row height */
@@ -540,8 +535,16 @@
       border-radius: 8px; border: 1px solid var(--border-subtle); flex-shrink: 0;
     }
     #modal-close-x:focus:not(:focus-visible) { outline: none; box-shadow: none; }
-    #modal-panel > div.border-t.pt-2:last-child { margin-inline: -1.5rem; padding-inline: 1.5rem; }
     #modal-panel button.h-10 { height: 40px; }
+    /* One footer for every modal: divider on the content width, 40px buttons;
+       phones get equal-width columns, wider screens align buttons to the right */
+    #modal-panel .modal-actions, #modal-panel div.flex.justify-end.border-t { margin-inline: 0; padding-inline: 0; }
+    #modal-panel .modal-actions > button, #modal-panel .modal-actions > a,
+    #modal-panel div.flex.justify-end.border-t > button { height: 40px; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; justify-content: center; }
+    @media (max-width: 639px) {
+      #modal-panel .modal-actions, #modal-panel div.flex.justify-end.border-t { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+      #modal-panel .modal-actions > *, #modal-panel div.flex.justify-end.border-t > * { min-width: 0; white-space: normal; text-align: center; line-height: 1.2; }
+    }
 
     /* Scrollable modal bodies: shadow cue when there is more content */
     #modal-panel .overflow-y-auto {
@@ -592,7 +595,7 @@
     .chip.active, .chip:hover {
       background-color: var(--accent-soft);
       border-color: var(--accent-border);
-      color: var(--accent);
+      color: var(--acc-ink);
     }
 
     .hero-card {
@@ -623,6 +626,15 @@
 
     .text-sec { color: var(--text-secondary); }
     .text-mut { color: var(--text-muted); }
+    /* Assistant summary: groups separated by a muted middle dot */
+    #assistant-summary > span + span::before { content: '·'; margin-right: .5rem; color: var(--text-muted); }
+    /* Internal scroll lists: fade the last row so it is clear the list scrolls */
+    .scroll-fade { -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent); mask-image: linear-gradient(to bottom, #000 85%, transparent); padding-bottom: 1.25rem; }
+    /* details summary with a lucide chevron instead of the system triangle */
+    .summary-chev { list-style: none; }
+    .summary-chev::-webkit-details-marker { display: none; }
+    .summary-chev .chev-ico { transition: transform .15s ease; }
+    details[open] > .summary-chev .chev-ico { transform: rotate(90deg); }
     .text-acc { color: var(--accent); }
     .border-sub { border-color: var(--border-subtle); }
 
@@ -737,9 +749,9 @@
     /* ===== Study: labs, exams, English flashcards ===== */
     .study-badge:empty { display: none; }
     .study-badge {
-      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
-      font-size: 10px; font-weight: 700; line-height: 18px; text-align: center;
-      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
+      min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px;
+      font-size: 11px; font-weight: 700; line-height: 17px; text-align: center;
+      background: var(--accent-soft); color: var(--acc-ink); border: 1px solid var(--accent-border);
     }
     .study-badge.is-warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
     .mobile-sub-btn { color: var(--text-secondary); }
@@ -751,8 +763,10 @@
     .tag-mini { font-size: 10.5px; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--border-subtle); color: var(--text-secondary); background: var(--bg-surface); white-space: nowrap; }
     .seg-group { display: inline-flex; border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
     .seg-group button { height: 28px; padding: 0 8px; font-size: 11px; font-weight: 600; color: var(--text-muted); background: var(--bg-surface); }
+    .seg-group.tk-seg button { height: 30px; flex: 1 1 0; }
+    .seg-group.tk-seg button:hover { color: var(--text-primary); }
     .seg-group button + button { border-left: 1px solid var(--border-subtle); }
-    .seg-group button.on-ok { background: var(--accent-soft); color: var(--accent); }
+    .seg-group button.on-ok { background: var(--accent-soft); color: var(--acc-ink); }
     .seg-group button.on-mid { background: var(--warn-soft); color: var(--warn); }
     .seg-group button.on-bad { background: var(--danger-soft); color: var(--danger); }
     .fc-scene { perspective: 1000px; }
@@ -780,18 +794,21 @@
     .shcal-day:hover { border-color: var(--accent-border); }
     .shcal-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
     .shcal-day.is-out { background: transparent; border-style: dashed; opacity: .45; }
-    .shcal-day.has-shift { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text-primary); }
+    .shcal-day.has-shift { background: color-mix(in srgb, var(--accent) 18%, var(--bg-elevated)); border-color: var(--accent); color: var(--text-primary); }
     .shcal-day.is-today { box-shadow: inset 0 0 0 2px var(--accent); }
     .shcal-day .shcal-num { font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
-    .shcal-day .shcal-amt { font-size: 10px; font-weight: 700; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .shcal-day .shcal-hrs { font-size: 10px; color: var(--text-muted); line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .shcal-legend { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
-    .shcal-legend-shift { background: var(--accent-soft); border: 1px solid var(--accent-border); }
+    .shcal-day .shcal-amt { font-size: 12px; font-weight: 700; color: var(--acc-ink); line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shcal-day .shcal-hrs { font-size: 11px; color: var(--text-secondary); line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .shcal-wd { font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 4px 6px; text-align: left; }
+    .shcal-legend { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+    .shcal-legend-shift { background: color-mix(in srgb, var(--accent) 18%, var(--bg-elevated)); border: 1px solid var(--accent); }
     .shcal-legend-today { box-shadow: inset 0 0 0 2px var(--accent); }
-    @media (min-width: 640px) { .shcal-day { min-height: 4rem; padding: 6px 8px; } .shcal-day .shcal-num { font-size: 13px; } .shcal-day .shcal-amt { font-size: 11px; } }
+    @media (max-width: 400px) { .shcal-day .shcal-amt { font-size: 11px; } .shcal-day .shcal-hrs { font-size: 10px; } }
+    @media (min-width: 640px) { .shcal-day { min-height: 4rem; padding: 6px 8px; } .shcal-wd { padding: 4px 9px; } .shcal-day .shcal-num { font-size: 13px; } }
 
     /* NLP word cloud */
     .nlp-cloud { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 12px; line-height: 1.25; }
+    .nlp-cloud > .empty-state { flex: 1 1 100%; align-self: stretch; }
     .nlp-cloud-word { color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
     .nlp-cloud-word.is-top { color: var(--accent); }
     .nlp-tok-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 11px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-secondary); }
@@ -1122,7 +1139,7 @@
                 <p class="text-xs text-sec">Технологии, с которыми работаю на практике</p>
               </div>
             </div>
-            <input id="skill-search-input" type="text" placeholder="Поиск навыка..." class="input-field px-3 py-1.5 rounded-lg text-xs sm:w-44 no-print" />
+            <input id="skill-search-input" type="text" aria-label="Поиск навыка"placeholder="Поиск навыка..." class="input-field px-3 py-1.5 rounded-lg text-xs sm:w-44 no-print" />
           </div>
           <div id="skills-container" class="skills-grid grid grid-cols-1 sm:grid-cols-2 gap-3.5 content-start items-stretch">
             <!-- Rendered via JS -->
@@ -1326,8 +1343,8 @@
             </select>
             <input id="cls-start" type="time" required value="09:00" title="Начало пары" aria-label="Начало пары" class="col-span-1 sm:col-span-2 input-field px-2.5 py-1.5 rounded-lg text-xs" />
             <input id="cls-end" type="time" required value="10:20" title="Конец пары" aria-label="Конец пары" class="col-span-1 sm:col-span-2 input-field px-2.5 py-1.5 rounded-lg text-xs" />
-            <input id="cls-name" type="text" required placeholder="Предмет (например: NLP)" class="col-span-2 sm:col-span-6 input-field px-2.5 py-1.5 rounded-lg text-xs" />
-            <input id="cls-room" type="text" placeholder="Ауд. / Преп." class="col-span-2 sm:col-span-6 input-field px-2.5 py-1.5 rounded-lg text-xs" />
+            <input id="cls-name" type="text" required aria-label="Предмет"placeholder="Предмет (например: NLP)" class="col-span-2 sm:col-span-6 input-field px-2.5 py-1.5 rounded-lg text-xs" />
+            <input id="cls-room" type="text" aria-label="Аудитория или преподаватель"placeholder="Ауд. / Преп." class="col-span-2 sm:col-span-6 input-field px-2.5 py-1.5 rounded-lg text-xs" />
             <div class="col-span-2 sm:col-span-6 flex gap-2">
               <button id="cls-cancel-edit" type="button" class="hidden flex-1 btn-ghost px-2.5 rounded-lg text-xs">Отмена</button>
               <button type="submit" class="flex-1 btn-accent px-2.5 rounded-lg text-xs flex items-center justify-center gap-1">
@@ -1352,19 +1369,19 @@
             </div>
             <div class="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label class="block text-mut mb-1">Начало пар</label>
+                <label for="rt-uni-start" class="block text-mut mb-1">Начало пар</label>
                 <input id="rt-uni-start" type="time" value="09:00" class="w-full input-field px-2.5 py-1.5 rounded-lg text-xs font-medium" />
               </div>
               <div>
-                <label class="block text-mut mb-1">Конец пар</label>
+                <label for="rt-uni-end" class="block text-mut mb-1">Конец пар</label>
                 <input id="rt-uni-end" type="time" value="13:30" class="w-full input-field px-2.5 py-1.5 rounded-lg text-xs font-medium" />
               </div>
               <div>
-                <label class="block text-mut mb-1">На работу (Timekeeper)</label>
+                <label for="rt-work-start" class="block text-mut mb-1">На работу (Timekeeper)</label>
                 <input id="rt-work-start" type="time" value="16:00" class="w-full input-field px-2.5 py-1.5 rounded-lg text-xs font-medium" />
               </div>
               <div>
-                <label class="block text-mut mb-1">Домой после работы</label>
+                <label for="rt-home-time" class="block text-mut mb-1">Домой после работы</label>
                 <input id="rt-home-time" type="time" value="23:30" class="w-full input-field px-2.5 py-1.5 rounded-lg text-xs font-medium" />
               </div>
             </div>
@@ -1399,7 +1416,7 @@
               </div>
             </div>
 
-            <input id="trip-note-input" type="text" placeholder="Заметка по билетам" class="w-full input-field px-3 py-2 rounded-lg text-xs" />
+            <input id="trip-note-input" type="text" aria-label="Заметка по билетам"placeholder="Заметка по билетам" class="w-full input-field px-3 py-2 rounded-lg text-xs" />
           </div>
         </div>
       </div>
@@ -1465,17 +1482,17 @@
       <!-- ===== Sub-section: English flashcards (spaced repetition) ===== -->
       <div id="study-pane-english" class="study-pane hidden space-y-6">
         <div class="grid grid-cols-3 gap-3">
-          <div class="surface rounded-xl p-4">
+          <div class="surface rounded-xl p-4 flex flex-col">
             <div class="stat-label">К повторению</div>
-            <div id="fc-kpi-due" class="text-2xl font-bold mt-1 text-acc tabular-nums">0</div>
+            <div id="fc-kpi-due" class="text-2xl font-bold mt-auto pt-1 text-acc tabular-nums">0</div>
           </div>
-          <div class="surface rounded-xl p-4">
+          <div class="surface rounded-xl p-4 flex flex-col">
             <div class="stat-label">Всего карточек</div>
-            <div id="fc-kpi-total" class="text-2xl font-bold mt-1 tabular-nums">0</div>
+            <div id="fc-kpi-total" class="text-2xl font-bold mt-auto pt-1 tabular-nums">0</div>
           </div>
-          <div class="surface rounded-xl p-4">
+          <div class="surface rounded-xl p-4 flex flex-col">
             <div class="stat-label">Выучено</div>
-            <div id="fc-kpi-learned" class="text-2xl font-bold mt-1 tabular-nums">0</div>
+            <div id="fc-kpi-learned" class="text-2xl font-bold mt-auto pt-1 tabular-nums">0</div>
           </div>
         </div>
 
@@ -1544,7 +1561,7 @@
               <span id="fc-deck-count" class="text-xs text-mut tabular-nums"></span>
             </div>
             <input id="fc-search" type="search" placeholder="Поиск по слову или переводу" aria-label="Поиск по карточкам" class="w-full input-field px-3 py-2 rounded-lg text-xs sm:text-sm" />
-            <div id="fc-deck-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+            <div id="fc-deck-list" class="space-y-2 max-h-[420px] overflow-y-auto scroll-fade">
               <!-- Rendered via JS -->
             </div>
           </div>
@@ -1597,18 +1614,35 @@
         </div>
       </div>
 
-      <!-- Timekeeper Shifts -->
-      <div class="surface rounded-xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div class="flex items-start gap-2">
-              <i data-lucide="calendar-check-2" class="w-5 h-5 text-acc shrink-0 mt-0.5"></i>
-              <h3 class="text-lg font-bold">Смены в Timekeeper</h3>
-            </div>
-            <p class="text-xs text-sec mt-0.5">Ставка и чаевые за смену — заработок можно сразу записать в доходы</p>
+      <!-- Timekeeper shifts: entry form, month stats and the shift calendar in one card -->
+      <div id="shift-cal-section" class="surface rounded-xl p-5 sm:p-6 space-y-4 scroll-mt-24">
+        <div>
+          <div class="flex items-start gap-2">
+            <i data-lucide="calendar-days" class="w-5 h-5 text-acc shrink-0 mt-0.5"></i>
+            <h3 class="text-lg font-bold">Смены в Timekeeper</h3>
           </div>
-          <div id="shifts-summary-badge" class="hbadge hbadge-chip text-sec self-start sm:self-auto tabular-nums">
-            В этом месяце: 0 смен · 0 сум
+          <p class="text-xs text-sec mt-0.5">Запишите смену формой или нажмите на день в календаре. Заработок можно сразу добавить в доходы</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="stat-label">Смен</div>
+            <div id="shcal-count" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="stat-label">Часы</div>
+            <div id="shcal-hours" class="text-lg font-bold tabular-nums mt-0.5">0 ч</div>
+            <div id="shcal-hours-sub" class="text-[11px] text-mut tabular-nums"></div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="stat-label">Заработано</div>
+            <div id="shcal-earned" class="text-lg font-bold tabular-nums mt-0.5 text-acc">0 сум</div>
+            <div id="shcal-earned-sub" class="text-[11px] text-mut tabular-nums"></div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="stat-label">Прогноз на месяц</div>
+            <div id="shcal-forecast" class="text-lg font-bold tabular-nums mt-0.5">0 сум</div>
+            <div id="shcal-forecast-sub" class="text-[11px] text-mut leading-snug"></div>
           </div>
         </div>
 
@@ -1641,59 +1675,21 @@
           </label>
         </form>
 
-        <div id="shifts-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          <!-- Rendered via JS -->
-        </div>
-      </div>
-
-      <!-- Shift calendar (month grid built from the Timekeeper shifts) -->
-      <div id="shift-cal-section" class="surface rounded-xl p-5 sm:p-6 space-y-4 scroll-mt-24">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div class="flex items-start gap-2">
-              <i data-lucide="calendar-days" class="w-5 h-5 text-acc shrink-0 mt-0.5"></i>
-              <h3 class="text-lg font-bold">Календарь смен</h3>
-            </div>
-            <p class="text-xs text-sec mt-0.5">Нажмите на день, чтобы добавить или изменить смену: часы, ставка, чаевые</p>
-          </div>
-          <div class="flex items-center gap-1.5 self-start sm:self-auto">
-            <button id="shcal-prev" type="button" class="icon-btn-sm" aria-label="Предыдущий месяц" title="Предыдущий месяц"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-            <span id="shcal-label" class="text-sm font-semibold min-w-[8.5rem] text-center tabular-nums" aria-live="polite">—</span>
-            <button id="shcal-next" type="button" class="icon-btn-sm" aria-label="Следующий месяц" title="Следующий месяц"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
-            <button id="shcal-today" type="button" class="btn-ghost seg px-2.5 rounded-lg text-xs font-medium">Сегодня</button>
-          </div>
+        <div class="flex w-full items-center justify-between gap-1.5 pt-1">
+          <button id="shcal-prev" type="button" class="btn-ghost seg w-8 shrink-0 rounded-lg inline-flex items-center justify-center" aria-label="Предыдущий месяц" title="Предыдущий месяц"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <span id="shcal-label" class="flex-1 min-w-0 text-sm font-semibold text-center tabular-nums truncate" aria-live="polite">—</span>
+          <button id="shcal-next" type="button" class="btn-ghost seg w-8 shrink-0 rounded-lg inline-flex items-center justify-center" aria-label="Следующий месяц" title="Следующий месяц"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          <button id="shcal-today" type="button" class="btn-ghost seg px-3 shrink-0 rounded-lg text-xs font-medium">Сегодня</button>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div class="surface-elevated rounded-lg p-3">
-            <div class="stat-label">Смен</div>
-            <div id="shcal-count" class="text-lg font-bold tabular-nums mt-0.5">0</div>
-          </div>
-          <div class="surface-elevated rounded-lg p-3">
-            <div class="stat-label">Часы</div>
-            <div id="shcal-hours" class="text-lg font-bold tabular-nums mt-0.5">0 ч</div>
-            <div id="shcal-hours-sub" class="text-[11px] text-mut tabular-nums"></div>
-          </div>
-          <div class="surface-elevated rounded-lg p-3">
-            <div class="stat-label">Заработано</div>
-            <div id="shcal-earned" class="text-lg font-bold tabular-nums mt-0.5 text-acc">0 сум</div>
-            <div id="shcal-earned-sub" class="text-[11px] text-mut tabular-nums"></div>
-          </div>
-          <div class="surface-elevated rounded-lg p-3">
-            <div class="stat-label">Прогноз на месяц</div>
-            <div id="shcal-forecast" class="text-lg font-bold tabular-nums mt-0.5">0 сум</div>
-            <div id="shcal-forecast-sub" class="text-[11px] text-mut leading-snug"></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center" role="grid" aria-labelledby="shcal-label">
-          <div class="text-[11px] font-semibold text-mut py-1">Пн</div>
-          <div class="text-[11px] font-semibold text-mut py-1">Вт</div>
-          <div class="text-[11px] font-semibold text-mut py-1">Ср</div>
-          <div class="text-[11px] font-semibold text-mut py-1">Чт</div>
-          <div class="text-[11px] font-semibold text-mut py-1">Пт</div>
-          <div class="text-[11px] font-semibold text-mut py-1">Сб</div>
-          <div class="text-[11px] font-semibold text-mut py-1">Вс</div>
+        <div class="grid grid-cols-7 gap-1 sm:gap-1.5" role="grid" aria-labelledby="shcal-label">
+          <div class="shcal-wd">Пн</div>
+          <div class="shcal-wd">Вт</div>
+          <div class="shcal-wd">Ср</div>
+          <div class="shcal-wd">Чт</div>
+          <div class="shcal-wd">Пт</div>
+          <div class="shcal-wd">Сб</div>
+          <div class="shcal-wd">Вс</div>
         </div>
         <div id="shcal-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5 -mt-2">
           <!-- Rendered via JS -->
@@ -1707,6 +1703,13 @@
           <div class="flex items-center gap-3 text-[11px] text-mut">
             <span class="inline-flex items-center gap-1.5"><span class="shcal-legend shcal-legend-shift"></span>смена</span>
             <span class="inline-flex items-center gap-1.5"><span class="shcal-legend shcal-legend-today"></span>сегодня</span>
+          </div>
+        </div>
+
+        <div id="shifts-list-wrap" class="hidden pt-3 border-t border-sub">
+          <div class="text-xs font-semibold uppercase tracking-wider text-acc mb-2">Последние смены</div>
+          <div id="shifts-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <!-- Rendered via JS -->
           </div>
         </div>
       </div>
@@ -1747,12 +1750,12 @@
           </div>
 
           <form id="add-finance-form" class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 surface-elevated p-3.5 rounded-xl">
-            <select id="fin-type" class="col-span-1 sm:col-span-3 input-field px-2.5 py-2 rounded-lg text-xs">
+            <select id="fin-type" aria-label="Тип операции" class="col-span-1 sm:col-span-3 input-field px-2.5 py-2 rounded-lg text-xs">
               <option value="expense">Расход (-)</option>
               <option value="income">Доход (+)</option>
             </select>
-            <input id="fin-amount" type="number" min="1" step="1" required placeholder="Сумма (сум)" class="col-span-1 sm:col-span-3 input-field px-2.5 py-2 rounded-lg text-xs tabular-nums" />
-            <select id="fin-category" class="col-span-1 sm:col-span-3 input-field px-2.5 py-2 rounded-lg text-xs">
+            <input id="fin-amount" type="number" aria-label="Сумма, сум"min="1" step="1" required placeholder="Сумма (сум)" class="col-span-1 sm:col-span-3 input-field px-2.5 py-2 rounded-lg text-xs tabular-nums" />
+            <select id="fin-category" aria-label="Категория" class="col-span-1 sm:col-span-3 input-field px-2.5 py-2 rounded-lg text-xs">
               <option value="Еда и кафе">Еда и кафе</option>
               <option value="Транспорт / Такси">Транспорт / Такси</option>
               <option value="Поездки Нукус–Ташкент">Поездки Нукус–Ташкент</option>
@@ -1763,7 +1766,7 @@
               <option value="Другое">Другое</option>
             </select>
             <input id="fin-date" type="date" required title="Дата операции" aria-label="Дата операции" class="col-span-1 sm:col-span-3 input-field px-2.5 py-2 rounded-lg text-xs" />
-            <input id="fin-note" type="text" placeholder="Комментарий" class="col-span-2 sm:col-span-9 input-field px-2.5 py-1.5 rounded-lg text-xs" />
+            <input id="fin-note" type="text" aria-label="Комментарий"placeholder="Комментарий" class="col-span-2 sm:col-span-9 input-field px-2.5 py-1.5 rounded-lg text-xs" />
             <button type="submit" class="col-span-2 sm:col-span-3 btn-accent py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span id="fin-submit-label">Добавить</span>
@@ -2285,8 +2288,8 @@
       </div>
 
       <!-- App on the phone: install, sync via file, auto copies and reminders -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 private-only">
-        <div class="surface rounded-xl p-5 sm:p-6 flex flex-col gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start private-only">
+        <div class="surface rounded-xl p-5 sm:p-6 flex flex-col gap-4 lg:col-span-7">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-start gap-2">
               <i data-lucide="smartphone" class="w-5 h-5 text-acc shrink-0 mt-0.5"></i>
@@ -2308,26 +2311,26 @@
           <div>
             <div class="text-xs font-semibold uppercase tracking-wider text-acc mb-2">Перенос на другое устройство</div>
             <p class="caption mb-2.5">Сохраните копию в файл или отправьте её себе (Telegram, почта, «Файлы»), затем откройте на другом устройстве через «Загрузить копию». Аккаунты не нужны.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <button id="sync-share-btn" type="button" class="btn-ghost ctl px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5"><i data-lucide="share-2" class="w-3.5 h-3.5 text-acc"></i><span>Поделиться копией</span></button>
-              <button id="sync-export-btn" type="button" class="btn-ghost ctl px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5 text-acc"></i><span>Скачать .json</span></button>
-              <label class="btn-ghost ctl px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer focus-within:ring-2"><i data-lucide="upload" class="w-3.5 h-3.5 text-acc"></i><span>Загрузить копию</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button id="sync-share-btn" type="button" class="btn-accent ctl px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 col-span-2 sm:col-span-1"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Поделиться копией</span></button>
+              <button id="sync-export-btn" type="button" class="btn-ghost ctl px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5 text-acc"></i><span>Сохранить файл</span></button>
+              <label class="btn-ghost ctl px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer focus-within:ring-2"><i data-lucide="upload" class="w-3.5 h-3.5 text-acc shrink-0"></i><span>Загрузить копию</span>
                 <input id="sync-import-input" type="file" accept=".json,application/json" class="sr-only" /></label>
             </div>
             <p id="sync-last-export" class="caption mt-2">Копия в файл ещё не сохранялась</p>
           </div>
           <div class="pt-3 border-t border-sub">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="text-xs font-semibold uppercase tracking-wider text-acc">Автокопии на устройстве</div>
-              <button id="snapshot-now-btn" type="button" class="seg px-1 text-[13px] text-sec hover:text-acc font-medium inline-flex items-center gap-1"><i data-lucide="history" class="w-3.5 h-3.5"></i><span>Сделать сейчас</span></button>
+              <div class="text-xs font-semibold uppercase tracking-wider text-acc min-w-0">Автокопии на устройстве</div>
+              <button id="snapshot-now-btn" type="button" class="btn-ghost seg px-3 rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"><i data-lucide="history" class="w-3.5 h-3.5 text-acc"></i><span>Сейчас</span></button>
             </div>
             <p class="caption mb-2">Раз в день при открытии сохраняется снимок данных (последние 3, без фото). Пригодится, если что-то случайно удалили.</p>
             <div id="snapshot-list" class="space-y-2"></div>
           </div>
         </div>
 
-        <div class="surface rounded-xl p-5 sm:p-6 flex flex-col gap-4">
-          <div class="flex items-center justify-between gap-2">
+        <div class="surface rounded-xl p-5 sm:p-6 flex flex-col gap-4 lg:col-span-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-start gap-2">
               <i data-lucide="bell" class="w-5 h-5 text-acc shrink-0 mt-0.5"></i>
               <h3 class="text-lg font-bold">Напоминания</h3>
@@ -2434,7 +2437,7 @@
               <span class="hidden sm:inline">Копировать текст</span>
             </button>
           </div>
-          <textarea id="nlp-input" rows="9" placeholder="Вставьте текст на русском, узбекском или английском языке для анализа и предобработки..." class="w-full input-field rounded-lg p-3.5 text-sm leading-relaxed resize-y"></textarea>
+          <textarea id="nlp-input" rows="9" placeholder="Вставьте текст на русском, узбекском или английском языке для анализа и предобработки..." class="fill w-full min-h-[14rem] input-field rounded-lg p-3.5 text-sm leading-relaxed resize-y"></textarea>
 
           <div class="push-end space-y-2">
             <div class="text-right pt-1"><span id="nlp-chars-nospace" class="text-xs text-mut tabular-nums whitespace-nowrap">Без пробелов: 0</span></div>
@@ -2481,13 +2484,16 @@
 
       <!-- NLP extras: n-grams + word cloud of the main text -->
       <div id="nlp-extras" class="order-4 grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-mt-24">
-        <div class="lg:col-span-5 surface rounded-xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-lg font-bold flex items-center gap-2 whitespace-nowrap">
-              <i data-lucide="list-ordered" class="w-5 h-5 text-acc shrink-0"></i>
-              <span>N-граммы</span>
-            </h3>
-            <label class="inline-flex items-center gap-2 text-xs text-sec whitespace-nowrap">
+        <div class="lg:col-span-7 surface rounded-xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-lg font-bold flex items-center gap-2 whitespace-nowrap">
+                <i data-lucide="list-ordered" class="w-5 h-5 text-acc shrink-0"></i>
+                <span>N-граммы</span>
+              </h3>
+              <p class="text-xs text-sec mt-0.5">Топ-15 сочетаний подряд идущих слов основного текста (в пределах предложения); с «Без стоп-слов» пропускаются n-граммы только из стоп-слов</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-sec whitespace-nowrap shrink-0">
               <span>n =</span>
               <select id="nlp-ngram-n" aria-label="Длина n-граммы" class="input-field ctl-sm px-2.5 rounded-lg text-xs font-semibold">
                 <option value="2">2 · биграммы</option>
@@ -2495,12 +2501,11 @@
               </select>
             </label>
           </div>
-          <p class="text-[11px] text-mut -mt-2">Топ-15 сочетаний подряд идущих слов основного текста (в пределах предложения); с «Без стоп-слов» пропускаются n-граммы только из стоп-слов</p>
-          <div id="nlp-ngram-list" class="scroll-list space-y-2.5 max-h-[22rem] overflow-y-auto">
+          <div id="nlp-ngram-list" class="scroll-list space-y-2.5 max-h-[22rem] overflow-y-auto scroll-fade">
             <!-- Rendered via JS -->
           </div>
         </div>
-        <div class="lg:col-span-7 surface rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="lg:col-span-5 surface rounded-xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-lg font-bold flex items-center gap-2 whitespace-nowrap">
               <i data-lucide="cloud" class="w-5 h-5 text-acc shrink-0"></i>
@@ -2535,7 +2540,7 @@
               <label for="nlp-cmp-a" class="text-sm font-semibold">Текст A <span id="nlp-cmp-a-count" class="text-[11px] text-mut font-normal tabular-nums"></span></label>
               <div class="flex gap-1">
                 <button id="nlp-cmp-use-main" type="button" class="btn-ghost h-7 px-2 rounded-md text-[11px] font-medium" title="Скопировать основной текст в A">Из основного</button>
-                <button type="button" data-nlp-file="a" class="icon-btn-sm" aria-label="Загрузить текст A из файла" title="Загрузить из файла"><i data-lucide="upload" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-nlp-file="a" class="btn-ghost h-7 w-7 rounded-md inline-flex items-center justify-center" aria-label="Загрузить текст A из файла" title="Загрузить из файла"><i data-lucide="upload" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
             <textarea id="nlp-cmp-a" rows="5" placeholder="Первый текст…" class="w-full input-field px-3 py-2 rounded-lg text-sm"></textarea>
@@ -2545,7 +2550,7 @@
               <label for="nlp-cmp-b" class="text-sm font-semibold">Текст B <span id="nlp-cmp-b-count" class="text-[11px] text-mut font-normal tabular-nums"></span></label>
               <div class="flex gap-1">
                 <button id="nlp-cmp-swap" type="button" class="btn-ghost h-7 px-2 rounded-md text-[11px] font-medium" title="Поменять A и B местами">A ⇄ B</button>
-                <button type="button" data-nlp-file="b" class="icon-btn-sm" aria-label="Загрузить текст B из файла" title="Загрузить из файла"><i data-lucide="upload" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-nlp-file="b" class="btn-ghost h-7 w-7 rounded-md inline-flex items-center justify-center" aria-label="Загрузить текст B из файла" title="Загрузить из файла"><i data-lucide="upload" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
             <textarea id="nlp-cmp-b" rows="5" placeholder="Второй текст…" class="w-full input-field px-3 py-2 rounded-lg text-sm"></textarea>
@@ -2723,7 +2728,7 @@
             'Полнотекстовый поиск $text и $regex',
             'Агрегации: $match, $group, $unwind, $lookup',
             'Этапы проектирования БД для лингвистической задачи'
-          ].map(function (q, i) { return { id: 'tk-dbms-' + (i + 1), q: q, st: 'unknown' }; })
+          ].map(function (q, i) { return { id: 'tk-dbms-' + (i + 1), q: q, st: 'none' }; })
         }
       ];
 
@@ -2920,21 +2925,27 @@
       }
 
       function normalizeExam(e, i) {
-        return {
+        const ex = {
           id: typeof e.id === 'string' && e.id ? e.id : 'ex-' + Date.now() + '-' + i,
           subject: clipStr(e.subject || 'Экзамен', 120),
           date: /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : '',
           time: /^\d{2}:\d{2}$/.test(e.time) ? e.time : '',
           room: clipStr(e.room, 60),
           updatedAt: typeof e.updatedAt === 'number' && isFinite(e.updatedAt) ? e.updatedAt : 0,
+          marked: e.marked === true,
           tickets: Array.isArray(e.tickets) ? e.tickets.filter(isPlainObject).slice(0, 300).map(function (t, j) {
             return {
               id: typeof t.id === 'string' && t.id ? t.id : 'tk-' + Date.now() + '-' + i + '-' + j,
               q: clipStr(t.q || 'Вопрос', 300),
-              st: Object.prototype.hasOwnProperty.call(TICKET_STATES, t.st) ? t.st : 'unknown'
+              st: Object.prototype.hasOwnProperty.call(TICKET_STATES, t.st) ? t.st : 'none'
             };
           }) : []
         };
+        // Older saves used «Не знаю» as the default: an exam nobody has marked yet starts neutral
+        if (!ex.marked && ex.tickets.length && ex.tickets.every(function (t) { return t.st === 'unknown'; })) {
+          ex.tickets.forEach(function (t) { t.st = 'none'; });
+        }
+        return ex;
       }
 
       function normalizeFlashcard(c, i) {
@@ -4383,10 +4394,17 @@
         if (!/\.json$/i.test(name)) return raw;
         let data;
         try { data = JSON.parse(raw); } catch (e) { return null; }
+        const TEXT_KEYS = ['text', 'body', 'content', 'message', 'comment', 'review', 'description', 'title'];
         const pick = function (item) {
           if (typeof item === 'string') return item;
-          if (isPlainObject(item) && typeof item.text === 'string') return item.text;
-          return '';
+          if (!isPlainObject(item)) return '';
+          for (let i = 0; i < TEXT_KEYS.length; i++) {
+            if (typeof item[TEXT_KEYS[i]] === 'string' && item[TEXT_KEYS[i]].trim()) return item[TEXT_KEYS[i]];
+          }
+          // Unknown shape: take every string field that looks like words (skips ids, dates, urls)
+          return Object.keys(item).map(function (k) { return item[k]; }).filter(function (v) {
+            return typeof v === 'string' && /\p{L}{2,}/u.test(v) && !/^https?:\/\//i.test(v);
+          }).join('\n');
         };
         if (typeof data === 'string') return data;
         if (Array.isArray(data)) {
@@ -4399,6 +4417,11 @@
             const parts2 = data.texts.map(pick).filter(function (s) { return s.trim(); });
             return parts2.length ? parts2.join('\n\n') : null;
           }
+          // e.g. { "items": [ { "body": … } ] } — first array field with text
+          const arrKey = Object.keys(data).find(function (k) { return Array.isArray(data[k]) && data[k].some(function (x) { return pick(x).trim(); }); });
+          if (arrKey) return data[arrKey].map(pick).filter(function (s) { return s.trim(); }).join('\n\n');
+          const one = pick(data);
+          return one.trim() ? one : null;
         }
         return null;
       }
@@ -4486,7 +4509,7 @@
             const parts = [];
             const sm = calcShiftMonthStats(todayIso().slice(0, 7));
             if (sm.count > 0 || sm.plannedLeft > 0) {
-              parts.push('Смены: ' + sm.count + ' · ' + formatMoney(sm.earned) + (sm.plannedLeft > 0 ? ', прогноз ' + formatMoney(sm.forecast) : ''));
+              parts.push('Смены: ' + sm.count + ' (' + formatMoney(sm.earned) + (sm.plannedLeft > 0 ? ', прогноз ' + formatMoney(sm.forecast) : '') + ')');
             }
             const goals = state.savingsGoals.filter(function (g) { return g.saved < g.target; }).sort(function (a, b) {
               return (a.deadline || '9999') < (b.deadline || '9999') ? -1 : (a.deadline || '9999') > (b.deadline || '9999') ? 1 : 0;
@@ -4936,8 +4959,8 @@
             return (
               '<div class="surface-elevated rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3">' +
                 '<div class="min-w-0 flex-1">' +
-                  '<div class="text-xs sm:text-sm font-semibold truncate">' + escapeHtml(t.category) + '</div>' +
-                  '<div class="text-[11px] text-sec line-clamp-2 break-words">' + escapeHtml(isoToRu(t.iso) || t.date) + (t.note ? ' · ' + escapeHtml(t.note) : '') + '</div>' +
+                  '<div class="text-xs sm:text-sm font-semibold break-words">' + escapeHtml(t.category) + '</div>' +
+                  '<div class="text-[11px] text-sec break-words">' + escapeHtml(isoToRu(t.iso) || t.date) + (t.note ? ' · ' + escapeHtml(t.note) : '') + '</div>' +
                 '</div>' +
                 '<div class="flex items-center gap-2.5 shrink-0">' +
                   '<span class="text-xs sm:text-sm font-bold tabular-nums" style="color:' + amtColor + ';">' + sign + formatMoney(t.amount) + '</span>' +
@@ -6542,9 +6565,11 @@
         const snap = readSnapshots().find(function (s) { return s.at === at; });
         if (!snap) { showToast('Автокопия не найдена', { error: true }); return; }
         const label = new Date(snap.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-        if (!confirm('Вернуть данные из автокопии от ' + label + '?\nТекущие данные (кроме фото) будут заменены.')) return;
+        if (!confirm('Вернуть данные из автокопии от ' + label + '?\nТекущие данные (кроме фото) будут заменены. Перед этим они сохранятся в новую автокопию.')) return;
         const clean = sanitizeBackupState(snap.state);
         if (Object.keys(clean).length === 0) { showToast('Автокопия повреждена', { error: true }); return; }
+        // Keep the current data as a fresh snapshot, so the restore itself can be undone
+        takeSnapshot(true);
         writeBackupAndReload(clean, null, 'snapshot');
       }
 
@@ -6624,7 +6649,7 @@
         const badge = document.getElementById('app-net-badge');
         if (badge) {
           badge.textContent = online ? 'Онлайн' : 'Офлайн';
-          badge.style.color = online ? 'var(--accent)' : 'var(--warn)';
+          badge.style.color = online ? 'var(--acc-ink)' : 'var(--warn)';
         }
       }
 
@@ -6672,9 +6697,11 @@
               const label = d.toLocaleString('ru-RU', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
               const tasks = Array.isArray(s.state.tasks) ? s.state.tasks.length : 0;
               const tx = Array.isArray(s.state.transactions) ? s.state.transactions.length : 0;
+              const cnt = function (k) { return Array.isArray(s.state[k]) ? s.state[k].length : 0; };
+              const parts = ['Задач: ' + tasks, 'Операций: ' + tx, 'Лаб: ' + cnt('labs'), 'Экзаменов: ' + cnt('exams'), 'Карточек: ' + cnt('flashcards')];
               return '<div class="surface-elevated rounded-lg px-3 py-2 flex items-center justify-between gap-2">' +
                 '<div class="min-w-0"><div class="text-sm font-medium truncate">' + escapeHtml(label) + '</div>' +
-                '<div class="caption">' + escapeHtml('Задач: ' + tasks + ' · Операций: ' + tx) + '</div></div>' +
+                '<div class="caption">' + escapeHtml(parts.join(' · ')) + '</div></div>' +
                 '<button type="button" data-snapshot-at="' + escapeHtml(String(s.at)) + '" class="btn-ghost seg px-3 rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5 shrink-0">' +
                   '<i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-acc"></i><span>Вернуть</span></button>' +
               '</div>';
@@ -6714,15 +6741,15 @@
         if (sub) sub.textContent = 'Отбой в ' + minToHHMM(bedtimeMinutes()) + ' (цель сна ' + state.sleepGoal + ' ч) — напомним за 30 минут';
         const perm = notifPermission();
         const badge = document.getElementById('notif-perm-badge');
+        const on = (r.deadlines ? 1 : 0) + (r.bedtime ? 1 : 0) + (r.nb ? 1 : 0);
         if (badge) {
-          const labels = { granted: 'Разрешены', denied: 'Запрещены', 'default': 'Не спрошено', unsupported: 'В приложении' };
+          const labels = { granted: 'Уведомления: разрешены', denied: 'Уведомления: запрещены', 'default': 'Уведомления: не разрешены', unsupported: 'Уведомления: в приложении' };
           badge.textContent = labels[perm] || '—';
-          badge.title = 'Системные уведомления: ' + (labels[perm] || '—').toLowerCase();
-          badge.style.color = perm === 'granted' ? 'var(--accent)' : (perm === 'denied' ? 'var(--warn)' : '');
+          badge.title = 'Системные уведомления браузера. Включено напоминаний: ' + on + ' из 3';
+          badge.style.color = (perm === 'granted' && on > 0) ? 'var(--acc-ink)' : (perm === 'denied' ? 'var(--warn)' : '');
         }
         const status = document.getElementById('rem-status');
         if (status) {
-          const on = (r.deadlines ? 1 : 0) + (r.bedtime ? 1 : 0) + (r.nb ? 1 : 0);
           status.textContent = on === 0 ? 'Напоминания выключены'
             : 'Включено: ' + on + ' из 3 · ' + (perm === 'granted' ? 'системные уведомления' : 'подсказки внутри приложения');
         }
@@ -7055,15 +7082,14 @@
 
       function renderShifts() {
         const list = document.getElementById('shifts-list');
-        const badge = document.getElementById('shifts-summary-badge');
-        if (!list || !badge) return;
-
-        const month = calcMonthShifts();
-        badge.textContent = 'В этом месяце: ' + month.count + ' ' + pluralRu(month.count, 'смена', 'смены', 'смен') + ' · ' + formatMoney(month.sum);
+        const wrap = document.getElementById('shifts-list-wrap');
+        if (!list) return;
         renderShiftCalendar();
 
+        // Empty month is already visible in the calendar, so the list block is simply hidden
+        if (wrap) wrap.classList.toggle('hidden', state.shifts.length === 0);
         if (state.shifts.length === 0) {
-          list.innerHTML = emptyStateHtml('calendar-plus', 'Смен пока нет', 'Укажите дату, ставку и чаевые — заработок можно сразу записать в доходы.', 'sm:col-span-2 lg:col-span-3');
+          list.innerHTML = '';
           return;
         }
 
@@ -8550,7 +8576,7 @@
           reader.onload = function () {
             const text = nlpTextFromFile(file.name, reader.result);
             if (text === null) {
-              showToast('В JSON нет текста: нужен массив строк, [{ "text": … }] или { "text": … }', { error: true });
+              showToast('В JSON нет текста: нужен массив строк или объекты с полем text / body / content', { error: true });
               return;
             }
             if (!text.trim()) { showToast('Файл пустой', { error: true }); return; }
@@ -8723,7 +8749,7 @@
             return '<option value="' + k + '"' + (k === l.status ? ' selected' : '') + '>' + LAB_STATUSES[k] + '</option>';
           }).join('');
           return (
-            '<article class="surface-elevated rounded-xl p-4 space-y-2.5">' +
+            '<article class="surface-elevated rounded-xl p-4 h-full flex flex-col gap-2.5">' +
               '<div class="flex items-start justify-between gap-2">' +
                 '<div class="min-w-0">' +
                   '<div class="text-[11px] font-semibold text-acc">Лаба №' + escapeHtml(String(l.num)) + '</div>' +
@@ -8740,7 +8766,7 @@
                 (l.grade ? '<span class="text-acc">Оценка: ' + escapeHtml(l.grade) + '</span>' : '') +
               '</div>' +
               (l.notes ? '<div class="text-[11px] text-mut line-clamp-2 break-words">' + escapeHtml(l.notes) + '</div>' : '') +
-              '<div class="flex items-center justify-between gap-2 pt-1">' +
+              '<div class="flex items-center justify-between gap-2 pt-1 mt-auto">' +
                 '<select data-lab-status="' + id + '" aria-label="Статус лабы №' + escapeHtml(String(l.num)) + '" class="input-field ctl-sm px-2.5 rounded-md text-xs">' + statusOpts + '</select>' +
                 '<div class="flex items-center gap-1 shrink-0">' +
                   '<button type="button" data-lab-edit="' + id + '" class="icon-btn-sm" aria-label="Изменить лабу" title="Изменить"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>' +
@@ -8823,7 +8849,8 @@
         const n = ex.tickets.length;
         const known = ex.tickets.filter(function (t) { return t.st === 'known'; }).length;
         const repeat = ex.tickets.filter(function (t) { return t.st === 'repeat'; }).length;
-        return { n: n, known: known, repeat: repeat, unknown: n - known - repeat, pct: n ? Math.round((known / n) * 100) : 0 };
+        const unknown = ex.tickets.filter(function (t) { return t.st === 'unknown'; }).length;
+        return { n: n, known: known, repeat: repeat, unknown: unknown, none: n - known - repeat - unknown, pct: n ? Math.round((known / n) * 100) : 0 };
       }
 
       function renderExams() {
@@ -8863,9 +8890,9 @@
             return (
               '<div class="flex flex-col sm:flex-row sm:items-center gap-2 py-2 border-t border-sub first:border-t-0">' +
                 '<div class="text-xs flex-1 min-w-0 break-words"><span class="text-mut tabular-nums">' + (i + 1) + '.</span> ' + escapeHtml(t.q) + '</div>' +
-                '<div class="flex items-center gap-1.5 shrink-0">' +
-                  '<div class="seg-group" role="group" aria-label="Состояние вопроса ' + (i + 1) + '">' + seg + '</div>' +
-                  '<button type="button" data-tk-del="' + escapeHtml(t.id) + '" data-ex="' + id + '" class="icon-btn-sm is-danger" aria-label="Удалить вопрос" title="Удалить вопрос"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>' +
+                '<div class="flex items-center gap-1.5 w-full sm:w-auto shrink-0">' +
+                  '<div class="seg-group tk-seg flex-1 sm:flex-none" role="group" aria-label="Состояние вопроса ' + (i + 1) + (t.st === 'none' ? ': не отмечен' : '') + '">' + seg + '</div>' +
+                  '<button type="button" data-tk-del="' + escapeHtml(t.id) + '" data-ex="' + id + '" class="btn-ghost h-8 w-8 shrink-0 rounded-lg inline-flex items-center justify-center hover:text-red-500" aria-label="Удалить вопрос" title="Удалить вопрос"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>' +
                 '</div>' +
               '</div>'
             );
@@ -8887,17 +8914,15 @@
                 '</div>' +
               '</div>' +
               '<div class="space-y-1.5">' +
-                '<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px]">' +
-                  '<span class="text-sec">Готовность: <strong class="text-acc tabular-nums">' + st.pct + '%</strong></span>' +
-                  '<span class="text-mut tabular-nums">выучил ' + st.known + ' · повторить ' + st.repeat + ' · не знаю ' + st.unknown + '</span>' +
-                '</div>' +
+                '<div class="text-[11px] text-sec">Готовность: <strong class="text-acc tabular-nums">' + st.pct + '%</strong></div>' +
                 '<div class="w-full h-2 rounded-full overflow-hidden bar-track flex">' +
                   '<div class="h-full" style="width:' + knownW + '%; background-color: var(--accent);"></div>' +
                   '<div class="h-full" style="width:' + repeatW + '%; background-color: var(--warn);"></div>' +
                 '</div>' +
+                '<div class="text-[11px] text-mut tabular-nums">выучил ' + st.known + ' · повторить ' + st.repeat + ' · не знаю ' + st.unknown + (st.none > 0 ? ' · не отмечено ' + st.none : '') + '</div>' +
               '</div>' +
               '<details data-ex-details="' + id + '"' + (openExamDetails[ex.id] ? ' open' : '') + '>' +
-                '<summary class="cursor-pointer text-xs font-semibold text-acc select-none">Билеты и вопросы (' + st.n + ')</summary>' +
+                '<summary class="summary-chev cursor-pointer text-xs font-semibold text-acc select-none inline-flex items-center gap-1"><i data-lucide="chevron-right" class="chev-ico w-3.5 h-3.5"></i><span>Билеты и вопросы (' + st.n + ')</span></summary>' +
                 '<div class="mt-2">' + (tickets || '<div class="text-xs text-mut py-2">Вопросов пока нет — добавьте ниже.</div>') + '</div>' +
                 '<form data-tk-add="' + id + '" class="flex gap-2 mt-2">' +
                   '<input type="text" maxlength="300" required placeholder="Новый вопрос / билет" aria-label="Новый вопрос" class="flex-1 min-w-0 input-field px-3 rounded-lg text-xs" />' +
@@ -8951,10 +8976,11 @@
             .map(function (q, i) {
               const old = byText[q];
               if (old) { delete byText[q]; return old; }
-              return { id: 'tk-' + stamp + '-' + i, q: q, st: 'unknown' };
+              return { id: 'tk-' + stamp + '-' + i, q: q, st: 'none' };
             });
           const data = normalizeExam({
             id: isNew ? 'ex-' + stamp : exam.id,
+            marked: !isNew && exam.marked === true,
             subject: subject,
             date: document.getElementById('ex-f-date').value,
             time: document.getElementById('ex-f-time').value,
@@ -8974,9 +9000,11 @@
       function fcNext(card, grade) {
         const lv = Number(card.level) || 0;
         let level;
-        if (grade === 'again') return { level: 0, days: 1 };
+        // «Не помню»: the card stays due today (matches the «ещё раз сегодня» label)
+        if (grade === 'again') return { level: 0, days: 0 };
         if (grade === 'hard') level = Math.max(1, lv - 1);
-        else level = Math.min(FC_INTERVALS.length, lv + 1);
+        // «Помню» always moves further than «Трудно», also for a new card (3 days vs 1 day)
+        else level = Math.min(FC_INTERVALS.length, Math.max(2, lv + 1));
         return { level: level, days: FC_INTERVALS[level - 1] };
       }
 
@@ -8987,13 +9015,18 @@
         return 'повтор ' + daysLeftLabel(d);
       }
 
-      function renderFlashcards() {
+      // KPI tiles; also called after each answer so «К повторению» changes during a session
+      function renderFcKpis() {
         const due = fcDueCards();
         const learned = state.flashcards.filter(function (c) { return c.level >= 4; }).length;
         document.getElementById('fc-kpi-due').textContent = String(due.length);
         document.getElementById('fc-kpi-total').textContent = String(state.flashcards.length);
         document.getElementById('fc-kpi-learned').textContent = String(learned);
         document.getElementById('fc-start-label').textContent = due.length ? 'Повторить (' + due.length + ')' : 'Повторить';
+      }
+
+      function renderFlashcards() {
+        renderFcKpis();
         document.getElementById('fc-deck-count').textContent = state.flashcards.length + ' ' + pluralRu(state.flashcards.length, 'карточка', 'карточки', 'карточек');
         renderFcReview();
 
@@ -9030,6 +9063,9 @@
       function renderFcReview() {
         const box = document.getElementById('fc-review');
         const idle = document.getElementById('fc-review-idle');
+        // During a session the header button would compete with «Завершить», so it is hidden
+        const startBtn = document.getElementById('fc-start-btn');
+        if (startBtn) startBtn.classList.toggle('hidden', !!fcSession);
         if (!fcSession) {
           box.classList.add('hidden');
           box.innerHTML = '';
@@ -9055,7 +9091,7 @@
         box.innerHTML =
           '<div class="flex items-center justify-between gap-2 text-xs text-sec">' +
             '<span class="tabular-nums">Карточка ' + (s.idx + 1) + ' из ' + s.queue.length + '</span>' +
-            '<button type="button" data-fc-action="stop" class="btn-ghost h-8 px-2.5 rounded-md text-xs font-medium">Завершить</button>' +
+            '<button type="button" data-fc-action="stop" class="btn-ghost h-9 px-3.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5"><i data-lucide="square" class="w-3.5 h-3.5"></i><span>Завершить</span></button>' +
           '</div>' +
           '<div class="w-full h-1.5 rounded-full overflow-hidden bar-track"><div class="h-full rounded-full" style="width:' + pct + '%; background-color: var(--accent);"></div></div>' +
           '<div class="fc-scene">' +
@@ -9074,8 +9110,8 @@
           '</div>' +
           (s.flipped
             ? '<div class="grid grid-cols-3 gap-2">' +
-                '<button type="button" data-fc-action="again" class="btn-ghost h-11 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight" style="color: var(--danger);"><span>Не помню</span><span class="text-[10px] font-normal text-mut">' + hint('again') + '</span></button>' +
-                '<button type="button" data-fc-action="hard" class="btn-ghost h-11 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight" style="color: var(--warn);"><span>Трудно</span><span class="text-[10px] font-normal text-mut">' + hint('hard') + '</span></button>' +
+                '<button type="button" data-fc-action="again" class="btn-ghost h-11 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight" style="color: var(--danger);"><span>Не помню</span><span class="text-[10px] font-normal text-mut">ещё раз сегодня</span></button>' +
+                '<button type="button" data-fc-action="hard" class="btn-ghost h-11 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight" style="color: var(--warn);"><span>Трудно</span>' + (hint('hard') !== hint('good') ? '<span class="text-[10px] font-normal text-mut">' + hint('hard') + '</span>' : '') + '</button>' +
                 '<button type="button" data-fc-action="good" class="btn-accent h-11 rounded-lg text-xs flex flex-col items-center justify-center leading-tight"><span>Помню</span><span class="text-[10px] font-normal opacity-80">' + hint('good') + '</span></button>' +
               '</div>'
             : '<button type="button" data-fc-action="flip" class="btn-accent h-11 w-full rounded-lg text-sm flex items-center justify-center gap-1.5"><i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Показать перевод</span></button>');
@@ -9129,7 +9165,8 @@
         s.idx += 1;
         s.flipped = false;
         if (s.idx >= s.queue.length) { finishFcSession(); return; }
-        renderFcReview();
+        // Full redraw: KPI «К повторению» and deck dates update right after each answer
+        renderFlashcards();
         renderStudyBadges();
       }
 
@@ -9256,7 +9293,9 @@
             const tk = ex && ex.tickets.find(function (t) { return t.id === set.getAttribute('data-tk'); });
             const val = set.getAttribute('data-tk-set');
             if (!tk || !Object.prototype.hasOwnProperty.call(TICKET_STATES, val)) return;
-            tk.st = val;
+            // A second tap on the active segment clears the mark back to «не отмечен»
+            tk.st = tk.st === val ? 'none' : val;
+            ex.marked = true;
             ex.updatedAt = Date.now();
             afterStudyExtrasChange();
           } else if (tdel) {
@@ -9288,7 +9327,7 @@
           const q = input ? input.value.trim() : '';
           if (!ex || !q) return;
           if (ex.tickets.length >= 300) { showToast('Не больше 300 вопросов на экзамен', { error: true }); return; }
-          ex.tickets.push({ id: 'tk-' + Date.now(), q: q.slice(0, 300), st: 'unknown' });
+          ex.tickets.push({ id: 'tk-' + Date.now(), q: q.slice(0, 300), st: 'none' });
           ex.updatedAt = Date.now();
           openExamDetails[ex.id] = true;
           afterStudyExtrasChange();
